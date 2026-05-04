@@ -747,7 +747,14 @@ def main():
                     print("[WARN] 单条样本处理失败：", repr(out))
         return results
 
-    results = asyncio.run(run_all())
+    async def main_async():
+        await llm_client.start()
+        try:
+            return await run_all()
+        finally:
+            await llm_client.close()
+
+    results = asyncio.run(main_async())
 
 
     # 5) 计算指标
